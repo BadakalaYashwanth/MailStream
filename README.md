@@ -1,4 +1,4 @@
-# AWS-Project-04: MailMatrix - Serverless Bulk Email Notification & Dispatch System
+MailMatrix - Serverless Bulk Email Notification & Dispatch System
 
 [![AWS](https://img.shields.io/badge/AWS-Serverless-orange?style=for-the-badge&logo=amazonaws&logoColor=white)](https://aws.amazon.com/)
 [![AWS Lambda](https://img.shields.io/badge/AWS-Lambda-FF9900?style=for-the-badge&logo=awslambda&logoColor=white)](https://aws.amazon.com/lambda/)
