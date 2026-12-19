@@ -1,4 +1,4 @@
-MailMatrix - Serverless Bulk Email Notification & Dispatch System
+# AWS-Project-04: MailStream - Serverless Bulk Email Notification & Dispatch System
 
 [![AWS](https://img.shields.io/badge/AWS-Serverless-orange?style=for-the-badge&logo=amazonaws&logoColor=white)](https://aws.amazon.com/)
 [![AWS Lambda](https://img.shields.io/badge/AWS-Lambda-FF9900?style=for-the-badge&logo=awslambda&logoColor=white)](https://aws.amazon.com/lambda/)
@@ -11,7 +11,7 @@ MailMatrix - Serverless Bulk Email Notification & Dispatch System
 
 ## 📌 Overview
 
-**MailMatrix** is an event-driven, production-ready bulk email dispatch system built on top of AWS serverless architecture. The system enables users and automated workflows to upload CSV files with recipient details into an Amazon S3 bucket, automatically triggers an AWS Lambda processing engine via Amazon EventBridge, personalizes email templates (HTML/plain text), and dispatches high-deliverability emails through Amazon Simple Email Service (SES).
+**MailStream** is an event-driven, production-ready bulk email dispatch system built on top of AWS serverless architecture. The system enables users and automated workflows to upload CSV files with recipient details into an Amazon S3 bucket, automatically triggers an AWS Lambda processing engine via Amazon EventBridge, personalizes email templates (HTML/plain text), and dispatches high-deliverability emails through Amazon Simple Email Service (SES).
 
 The architecture is equipped with end-to-end monitoring via **Amazon CloudWatch** and **Amazon SNS** alarms, comprehensive role-based access control with **AWS IAM**, and Infrastructure as Code (IaC) deployment templates using **AWS CloudFormation**.
 
@@ -19,13 +19,13 @@ The architecture is equipped with end-to-end monitoring via **Amazon CloudWatch*
 
 ## 🎯 Architecture & System Design
 
-The diagram below outlines the event-driven data flow and service interactions within the MailMatrix system:
+The diagram below outlines the event-driven data flow and service interactions within the MailStream system:
 
-![MailMatrix Architecture](https://github.com/user-attachments/assets/34eecd37-2a16-49bc-a79b-43de87b1add5)
+![MailStream Architecture](https://github.com/user-attachments/assets/34eecd37-2a16-49bc-a79b-43de87b1add5)
 
 ### Component Breakdown
 
-| Service | Role in MailMatrix |
+| Service | Role in MailStream |
 | :--- | :--- |
 | **Amazon S3** | Ingests recipient CSV files and stores reusable HTML templates (`welcome_email.html`, `rejection_email.html`). |
 | **Amazon EventBridge** | Detects S3 bucket state changes (`PutObject`, `DeleteObject`) via CloudTrail/S3 Event Notifications and routes them to AWS Lambda. |
@@ -65,7 +65,7 @@ sequenceDiagram
     end
 ```
 
-![MailMatrix Workflow](https://github.com/user-attachments/assets/b1ea7e1a-cf1b-4082-8bee-33ca819318a0)
+![MailStream Workflow](https://github.com/user-attachments/assets/b1ea7e1a-cf1b-4082-8bee-33ca819318a0)
 
 1. **File Ingestion:** The administrator uploads a recipient CSV file to the designated S3 bucket.
 2. **Event Trigger:** An S3 event is emitted and captured by EventBridge (or direct S3 event notification), invoking the Lambda worker.
@@ -81,18 +81,18 @@ sequenceDiagram
 ```bash
 AWS-Project-04/
 ├── README.md                                                     # Project documentation and deployment guide
-└── MailMatrix-Stream-Cloud-Enhanced-Bulk-Email-Dispatch-System/
+└── MailStream/
     ├── architecture.pdf                                          # PDF schematic of the system architecture
     ├── proj_2workflow.pdf                                        # Workflow documentation
     ├── requirements.txt                                          # Python requirements (boto3, jinja2)
     ├── package.json                                              # Optional web UI frontend package definition
-    ├── Mailmatrix-stream/                                        # Cloud deployment resources
+    ├── MailStream-stream/                                        # Cloud deployment resources
     │   ├── lambda/
     │   │   ├── lambda_function.py                               # Unified handler for S3 Put/Delete events
     │   │   ├── fileUploadHandler.py                              # Specialized handler for CSV creation events
     │   │   └── fileDeletehandler.py                              # Specialized handler for object deletion events
     │   └── templates/
-    │       ├── mailmatrix-stream-cloudformation.yaml             # Complete CloudFormation infrastructure template
+    │       ├── MailStream-stream-cloudformation.yaml             # Complete CloudFormation infrastructure template
     │       ├── welcome_email.html                                # HTML template for welcome notifications
     │       └── rejection_email.html                              # HTML template for status updates
     └── local_build/                                              # Standalone local development & CLI utility
@@ -129,7 +129,7 @@ Before deploying the project, ensure you have:
 ### Step 1: Configure Amazon S3 Bucket
 
 1. Open the **Amazon S3 Console** and click **Create bucket**.
-2. Set a globally unique bucket name (e.g., `mailmatrix-stream-storage-<account-id>`).
+2. Set a globally unique bucket name (e.g., `MailStream-stream-storage-<account-id>`).
 3. Select your preferred AWS Region (e.g., `us-east-1` or `ap-south-1`).
 4. Enable **Bucket Versioning** and enforce **Server-Side Encryption (SSE-S3 or KMS)**.
 
@@ -182,7 +182,7 @@ The Lambda function requires an IAM execution role with permissions to read from
 
 1. Go to **AWS Lambda Console** > **Create function**.
 2. Select **Author from scratch**, set the runtime to **Python 3.11** or **Python 3.12**, and attach the IAM execution role created in Step 3.
-3. Deploy the function code from `Mailmatrix-stream/lambda/lambda_function.py`.
+3. Deploy the function code from `MailStream-stream/lambda/lambda_function.py`.
 4. Configure the environment variables:
    - `SENDER_EMAIL`: Your verified SES identity address (e.g., `sender@yourdomain.com`).
    - `AWS_REGION`: Target AWS region (e.g., `us-east-1` or `ap-south-1`).
@@ -209,14 +209,14 @@ The Lambda function requires an IAM execution role with permissions to read from
 To ensure production resilience, CloudWatch monitors Lambda error rates and triggers SNS notifications whenever failures occur.
 
 You can deploy the automated monitoring stack directly via the provided CloudFormation template:
-`Mailmatrix-stream/templates/mailmatrix-stream-cloudformation.yaml`
+`MailStream-stream/templates/MailStream-stream-cloudformation.yaml`
 
 ```bash
 aws cloudformation deploy \
-  --template-file Mailmatrix-stream/templates/mailmatrix-stream-cloudformation.yaml \
-  --stack-name mailmatrix-stack \
+  --template-file MailStream-stream/templates/MailStream-stream-cloudformation.yaml \
+  --stack-name MailStream-stack \
   --parameter-overrides \
-      S3BucketName="mailmatrix-storage-$(aws sts get-caller-identity --query Account --output text)" \
+      S3BucketName="MailStream-storage-$(aws sts get-caller-identity --query Account --output text)" \
       EmailSource="sender@yourdomain.com" \
       AlarmEmail="admin@yourdomain.com" \
   --capabilities CAPABILITY_NAMED_IAM
@@ -267,12 +267,12 @@ aws cloudformation deploy \
 
 ## 💻 Local Testing & CLI Utility
 
-MailMatrix includes a local execution suite in [`local_build`](./MailMatrix-Stream-Cloud-Enhanced-Bulk-Email-Dispatch-System/local_build) for testing email formatting and SES credentials before deploying to AWS Lambda.
+MailStream includes a local execution suite in [`local_build`](./MailStream/local_build) for testing email formatting and SES credentials before deploying to AWS Lambda.
 
 ### 1. Set Up Python Environment
 
 ```bash
-cd MailMatrix-Stream-Cloud-Enhanced-Bulk-Email-Dispatch-System
+cd MailStream
 python -m venv venv
 # On Windows:
 .\venv\Scripts\activate
@@ -295,14 +295,14 @@ export SENDER_EMAIL="verified-sender@example.com"
 python local_build/src/cli/cli_tool.py \
   --recipients local_build/data/recipients.csv \
   --template welcome_email.html \
-  --subject "Welcome to MailMatrix!"
+  --subject "Welcome to MailStream!"
 ```
 
 ---
 
 ## 💼 Real-World Use Case: Automated Candidate Letters with PDF Attachments
 
-This extended use case demonstrates how MailMatrix can be used by HR and Operations teams to automatically send personalized **Offer Letters** and **Rejection Letters** with individual PDF attachments.
+This extended use case demonstrates how MailStream can be used by HR and Operations teams to automatically send personalized **Offer Letters** and **Rejection Letters** with individual PDF attachments.
 
 ### Recipient Data Specification (`recipient.csv`)
 

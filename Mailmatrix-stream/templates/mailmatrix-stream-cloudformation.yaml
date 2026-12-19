@@ -1,6 +1,6 @@
 AWSTemplateFormatVersion: '2010-09-09'
 Description: >
-  CloudFormation template for the MailMatrix Stream Project.
+  CloudFormation template for the MailStream Project.
   This template deploys a solution that involves:
   - An S3 bucket for storing and managing CSV files.
   - A Lambda function that processes CSV files and sends emails using SES.
@@ -22,7 +22,7 @@ Parameters:
     Description: >
       The name of the S3 bucket where CSV files will be stored and processed.
       This bucket is used as the event source for the Lambda function.
-    Default: mailmatrixstore
+    Default: MailStreamstore
 
   LambdaFunctionName:
     Type: String
